@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GlowBook — Beauty Salon, Spa &amp; Bridal Booking OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{
+      --bg:#FDF8F6; --surface:#FFFFFF; --subtle:#F7ECE8; --border:#EAD7D0;
+      --plum:#881337; --plum-dark:#6B0F2B; --rose:#D4A373; --blush:#FFE4E6;
+      --ink:#2B121A; --muted:#7A5662; --ok:#059669;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;min-height:100vh;display:flex;overflow-x:hidden}
+    body.sb-open{overflow:hidden}
+    .sb-backdrop{display:none;position:fixed;inset:0;background:rgba(43,18,26,.6);backdrop-filter:blur(4px);z-index:900}
+    .sb-backdrop.open{display:block}
+    .sidebar{width:270px;flex-shrink:0;background:linear-gradient(180deg,#4C0519,#881337);color:#FDF8F6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:50}
+    .sb-head{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#FBCFE8,#D4A373);color:#4C0519;display:grid;place-items:center}
+    .brand-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;line-height:1}
+    .brand-sub{font-size:10px;color:#FBCFE8;font-weight:700}
+    .sb-close{display:none;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;align-items:center;justify-content:center;cursor:pointer}
+    .sb-nav{padding:12px;flex:1;display:flex;flex-direction:column;gap:4px}
+    .nav-btn{width:100%;border:0;background:transparent;color:#FECDD3;padding:11px 12px;border-radius:11px;display:flex;align-items:center;gap:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:start}
+    .nav-btn svg{width:17px;height:17px}
+    .nav-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+    .nav-btn.active{background:#fff;color:var(--plum);font-weight:900}
+    .sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.14);font-size:11px;color:#FDA4AF;display:flex;justify-content:space-between}
+
+    .main{flex:1;min-width:0;display:flex;flex-direction:column}
+    .topbar{position:sticky;top:0;z-index:40;background:rgba(253,248,246,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .topbar h1{margin:0;font-size:17px;font-weight:900;color:var(--plum)}
+    .topbar small{font-size:11px;color:var(--muted);display:block}
+    .content{padding:18px 22px 86px;max-width:1380px;width:100%;margin:0 auto}
+    .view{display:none;animation:fadeUp .25s ease}.view.active{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    .spa-hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--border);margin-bottom:18px;min-height:165px;display:flex;align-items:flex-end;background:url('https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1400&q=80') center/cover}
+    .spa-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(76,5,25,.9),rgba(212,163,115,.42))}
+    .spa-hero-in{position:relative;z-index:2;padding:20px 22px;color:#fff;width:100%}
+
+    .srv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px}
+    .srv{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:transform .22s ease}
+    .srv:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(136,19,55,.12)}
+    .srv img{width:100%;height:150px;object-fit:cover;display:block}
+    .srv-b{padding:13px}
+
+    .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+    .card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+    .card-h h2{margin:0;font-size:15px;font-weight:800;color:var(--plum);display:flex;align-items:center;gap:8px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin-bottom:16px}
+    .kpi{background:#fff;border:1px solid var(--border);border-inline-start:4px solid var(--plum);border-radius:14px;padding:14px}
+    .kpi small{font-size:11px;color:var(--muted);font-weight:700} .kpi b{font-size:22px;color:var(--plum);display:block;margin-top:4px}
+
+    .btn{padding:8px 14px;border-radius:10px;border:0;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+    .btn-plum{background:var(--plum);color:#fff} .btn-plum:hover{background:var(--plum-dark)}
+    .btn-sec{background:#fff;color:var(--plum);border:1px solid var(--border)}
+    .btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
+    .badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;display:inline-block}
+    .b-rose{background:var(--blush);color:var(--plum)} .b-ok{background:#ECFDF5;color:#065F46}
+
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--subtle);text-align:start}
+    th{background:var(--bg);color:var(--muted);font-size:11px}
+
+    .toasts{position:fixed;bottom:74px;inset-inline-end:20px;z-index:1200;display:flex;flex-direction:column;gap:8px}
+    .toast{background:var(--plum);color:#fff;padding:10px 16px;border-radius:11px;font-size:12px;font-weight:700}
+    .mob-btn{display:none}
+    @media(max-width:960px){.mob-btn,.sb-close{display:inline-flex}.sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86vw);z-index:950;transform:translateX(105%);transition:transform .24s ease}.sidebar.open{transform:translateX(0)}}
+  </style>
+</head>
+<body>
+<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="brand">
+      <div class="brand-mark"><i data-lucide="sparkles"></i></div>
+      <div><div class="brand-name">GlowBook</div><div class="brand-sub">BEAUTY, SPA &amp; BRIDAL OS</div></div>
+    </div>
+    <button class="sb-close" type="button" onclick="closeSidebar()"><i data-lucide="x"></i></button>
+  </div>
+  <nav class="sb-nav">
+    <button class="nav-btn active" data-v="services"><i data-lucide="flower-2"></i><span>الخدمات وباقات العرائس</span></button>
+    <button class="nav-btn" data-v="appts"><i data-lucide="calendar-heart"></i><span>مواعيد الأخصائيات اليوم</span></button>
+  </nav>
+  <div class="sb-foot"><span>GlowBook Open OS</span><a href="https://github.com/sandrosyahmed/glowbook-spa" target="_blank" style="color:#FBCFE8;text-decoration:none;font-weight:800">GitHub ↗</a></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn btn-sec btn-sm mob-btn" type="button" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+      <div><h1 id="pgTitle">الخدمات وباقات العرائس — GlowBook</h1><small>حجز أخصائيات التجميل والسبا · باقات العرائس VIP · تذكير واتساب · مزامنة Google Sheets</small></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="spa-hero">
+      <div class="spa-hero-in">
+        <span class="badge b-rose">✨ حجز فوري 24/7 بدون مكالمات متكررة</span>
+        <h2 style="margin:6px 0 2px;font-size:21px">إدارة مراكز التجميل والسبا وباقات العرائس بأناقة</h2>
+        <div style="font-size:12px;opacity:.92">جدول الأخصائيات + نقاط الولاء + تأكيد الحجز على واتساب + Google Sheets</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="gbKpis"></div>
+
+    <section id="view-services" class="view active">
+      <div class="srv-grid" id="srvGrid"></div>
+    </section>
+
+    <section id="view-appts" class="view">
+      <div class="card">
+        <div class="card-h"><h2><i data-lucide="calendar-heart"></i> جدول حجوزات اليوم</h2></div>
+        <div style="overflow:auto"><table><thead><tr><th>العميلة</th><th>الخدمة</th><th>الأخصائية</th><th>الموعد</th><th>السعر</th><th>واتساب</th></tr></thead><tbody id="apptBody"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toasts" id="toastHost"></div>
+<script>
+const KEY = 'glowbook_spa_v2';
+const SERVICES = [
+  {id:'S1', name:'باقة العروسة الملكية VIP', spec:'خبيرة ندى كامل', dur:'3 ساعات', price:6500, img:'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=650&q=80'},
+  {id:'S2', name:'جلسة هيدرافيشيال ونضارة عميقة', spec:'د. سارة مجدي', dur:'60 دقيقة', price:1450, img:'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=650&q=80'},
+  {id:'S3', name:'صبغة وبروتين طبيعي للشعر', spec:'أخصائية ميرنا', dur:'120 دقيقة', price:2200, img:'https://images.unsplash.com/photo-1522337094846-8a818192de1f?auto=format&fit=crop&w=650&q=80'},
+  {id:'S4', name:'مانيكير جيل + سبا عناية', spec:'أخصائية ياسمين', dur:'45 دقيقة', price:650, img:'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=650&q=80'}
+];
+const SEED = {
+  appts: [
+    {client:'أ/ سلمى هشام', phone:'201001122334', service:'باقة العروسة الملكية VIP', spec:'خبيرة ندى كامل', time:'04:00 PM', price:6500},
+    {client:'أ/ دينا شريف', phone:'201122334455', service:'جلسة هيدرافيشيال ونضارة عميقة', spec:'د. سارة مجدي', time:'05:30 PM', price:1450}
+  ]
+};
+let state = JSON.parse(localStorage.getItem(KEY) || JSON.stringify(SEED));
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+function toast(m){ const d=document.createElement('div'); d.className='toast'; d.textContent=m; toastHost.appendChild(d); setTimeout(()=>d.remove(),2800); }
+function openSidebar(){ sidebar.classList.add('open'); sbBackdrop.classList.add('open'); document.body.classList.add('sb-open'); }
+function closeSidebar(){ sidebar.classList.remove('open'); sbBackdrop.classList.remove('open'); document.body.classList.remove('sb-open'); }
+function toggleSidebar(){ sidebar.classList.contains('open') ? closeSidebar() : openSidebar(); }
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav-btn,.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById('view-'+b.dataset.v).classList.add('active');
+  pgTitle.textContent = b.textContent.trim() + ' — GlowBook'; closeSidebar(); renderAll();
+});
+
+function bookSrv(id){
+  const s=SERVICES.find(x=>x.id===id); if(!s)return;
+  state.appts.unshift({client:'حجز جديد أونلاين', phone:'201039542011', service:s.name, spec:s.spec, time:'07:00 PM', price:s.price});
+  save(); renderAll(); toast(`✨ تم تأكيد حجز "${s.name}"!`);
+}
+
+function renderAll(){
+  const rev = state.appts.reduce((s,a)=>s+a.price,0);
+  gbKpis.innerHTML = [['حجوزات اليوم', state.appts.length], ['إيراد اليوم المتوقع', rev.toLocaleString()+' ج'], ['خدمات وباقات نشطة', SERVICES.length]].map(([l,v])=>`<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join('');
+  srvGrid.innerHTML = SERVICES.map(s=>`<div class="srv"><img src="${s.img}" alt="${s.name}" loading="lazy"><div class="srv-b">
+    <span class="badge b-rose">${s.dur} · ${s.spec}</span>
+    <b style="display:block;margin:6px 0;font-size:14px">${s.name}</b>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b style="color:var(--plum);font-size:16px">${s.price.toLocaleString()} ج</b><button class="btn btn-plum btn-sm" onclick="bookSrv('${s.id}')">حجز موعد</button></div>
+  </div></div>`).join('');
+  apptBody.innerHTML = state.appts.map(a=>`<tr><td><b>${a.client}</b></td><td>${a.service}</td><td>${a.spec}</td><td><span class="badge b-ok">${a.time}</span></td><td><b>${a.price.toLocaleString()} ج</b></td><td><a class="btn btn-sec btn-sm" target="_blank" href="https://wa.me/${a.phone}?text=${encodeURIComponent('تأكيد موعدك في GlowBook لـ '+a.service+' الساعة '+a.time)}">تأكيد واتساب</a></td></tr>`).join('');
+  lucide.createIcons();
+}
+renderAll();
+</script>
+<script src="./nuvra-sheets-sync.js"></script>
+<script>if(window.NuvraCloudKit) NuvraCloudKit.mount({"slug":"glow-book","name":"GlowBook","accent":"#881337","storagePrefix":"glowbook","tabs":["Appointments","Services"]});</script>
+</body>
+</html>
